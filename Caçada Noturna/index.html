@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#07051b">
+  <meta name="description" content="Uma caçada arcade sob a lua violeta. Puxe o estilingue, solte a pedra e acerte os morcegos.">
+  <title>Caçada Noturna</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="game.js" defer></script>
+</head>
+<body>
+  <main id="game-shell" data-state="loading" aria-label="Caçada Noturna">
+    <canvas id="gameCanvas" aria-label="Arena de jogo. Puxe na direção contrária do alvo e solte para lançar uma pedra.">Seu navegador precisa oferecer suporte a Canvas para jogar.</canvas>
+
+    <header id="hud" class="hud" aria-label="Informações da partida" hidden>
+      <div class="hud-stat score-stat"><span class="hud-label">Pontos</span><strong id="score-value">0</strong></div>
+      <div class="hud-stat wave-stat"><span class="hud-label">Onda <b id="wave-value">1</b></span><span id="wave-progress" class="wave-progress"></span></div>
+      <div class="hud-right"><div class="hud-stat life-stat"><span class="sr-only">Vidas</span><strong id="lives-value" aria-live="polite">♥ ♥ ♥</strong></div><button class="icon-button pause-button" data-action="pause" aria-label="Pausar partida"><span class="pause-icon" aria-hidden="true"></span></button></div>
+    </header>
+
+    <section class="screen loading-screen" data-screen="loading" aria-labelledby="loading-title">
+      <div class="loading-content">
+        <span class="small-moon" aria-hidden="true"></span>
+        <h1 id="loading-title">Caçada Noturna</h1>
+        <p id="loading-status" role="status">Preparando a noite…</p>
+        <progress id="loading-progress" value="0" max="1" aria-label="Carregamento dos arquivos"></progress>
+        <button id="retry-loading" class="button primary" data-action="retry" hidden>Tentar novamente</button>
+        <noscript>Ative o JavaScript no navegador para jogar.</noscript>
+      </div>
+    </section>
+
+    <section class="screen menu-screen" data-screen="menu" aria-labelledby="game-title" hidden>
+      <button class="sound-button menu-sound" data-action="sound" aria-label="Alternar som"><span class="speaker-icon" aria-hidden="true"></span><span data-sound-label>Som ligado</span></button>
+      <div class="menu-content">
+        <p class="menu-eyebrow"><span aria-hidden="true">✦</span> SOB A LUA VIOLETA <span aria-hidden="true">✦</span></p>
+        <h1 id="game-title" class="game-title"><span>Caçada</span><span>Noturna</span></h1>
+        <div class="title-rule" aria-hidden="true"><i></i><span></span><i></i></div>
+        <div class="menu-actions">
+          <button class="button primary play-button" data-action="start"><span class="play-icon" aria-hidden="true"></span>Jogar</button>
+          <button class="button secondary" data-action="help">Como jogar</button>
+        </div>
+        <p class="record-line">Recorde <strong id="record-value">0</strong> <span>pts</span></p>
+      </div>
+    </section>
+
+    <section class="screen panel-screen help-screen" data-screen="help" aria-labelledby="help-title" hidden>
+      <div class="panel help-panel">
+        <p class="eyebrow">Antes da caçada</p>
+        <h2 id="help-title">Como jogar</h2>
+        <p class="help-lead">Puxe na direção contrária do alvo e solte</p>
+        <div class="gesture-demo" role="img" aria-label="Toque em qualquer parte livre da arena. Arraste o dedo para baixo e solte: a pedra sobe a partir do estilingue.">
+          <div class="demo-step pull-step"><div class="demo-stage"><span class="touch-start"></span><span class="drag-trail"></span><span class="touch-dot"></span><span class="down-arrow"></span></div><span class="demo-label">Puxe para baixo</span></div>
+          <span class="demo-separator" aria-hidden="true">→</span>
+          <div class="demo-step shot-step"><div class="demo-stage"><span class="demo-stone"></span><span class="up-arrow"></span><img class="demo-sling" src="assets/sling_center.png" alt="" width="68" height="68"></div><span class="demo-label">Pedra para cima</span></div>
+        </div>
+        <div class="help-rules">
+          <p><span class="rule-number">01</span><span>Comece em qualquer espaço livre. Um arraste curto já basta.</span></p>
+          <p><span class="rule-number">02</span><span>Acerte os morcegos com pedras. Cada acerto vale <strong>100 pontos.</strong></span></p>
+          <p><span class="rule-number">03</span><span>Você tem <strong>3 vidas.</strong> Cada morcego que escapar leva uma delas.</span></p>
+        </div>
+        <button class="button secondary" data-action="back">Voltar</button>
+      </div>
+    </section>
+
+    <section class="screen panel-screen pause-screen" data-screen="paused" aria-labelledby="pause-title" hidden>
+      <div class="panel pause-panel">
+        <p class="eyebrow">A noite pode esperar</p>
+        <h2 id="pause-title">Pausado</h2>
+        <div class="panel-actions">
+          <button class="button primary" data-action="resume"><span class="play-icon" aria-hidden="true"></span>Continuar</button>
+          <button class="button secondary" data-action="restart">Reiniciar</button>
+          <button class="button quiet" data-action="menu">Menu</button>
+        </div>
+        <button class="sound-button" data-action="sound" aria-label="Alternar som"><span class="speaker-icon" aria-hidden="true"></span><span data-sound-label>Som ligado</span></button>
+      </div>
+    </section>
+
+    <section class="screen panel-screen result-screen" data-screen="gameover" aria-labelledby="result-title" hidden>
+      <div class="panel result-panel">
+        <p class="eyebrow">Fim da caçada</p>
+        <h2 id="result-title">A noite venceu</h2>
+        <div class="final-score"><strong id="result-score">0</strong><span>pontos</span></div>
+        <p class="result-record">Recorde <strong id="result-record">0</strong> pts</p>
+        <dl class="result-stats">
+          <div><dt>Acertos</dt><dd id="result-hits">0</dd></div>
+          <div><dt>Disparos</dt><dd id="result-shots">0</dd></div>
+          <div><dt>Precisão</dt><dd id="result-accuracy">0%</dd></div>
+          <div><dt>Onda</dt><dd id="result-wave">1</dd></div>
+        </dl>
+        <div class="panel-actions"><button class="button primary" data-action="restart">Jogar novamente</button><button class="button quiet" data-action="menu">Menu</button></div>
+      </div>
+    </section>
+
+    <p id="announcement" class="announcement" role="status" aria-live="polite"></p>
+    <p id="game-hint" class="game-hint" hidden>Puxe na direção contrária do alvo e solte</p>
+  </main>
+</body>
+</html>
